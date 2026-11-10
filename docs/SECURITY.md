@@ -36,13 +36,11 @@ CSP 를 이렇게 잡은 이유:
 `vite.config.ts` 의 `server.host` 가 `"::"` 였습니다 — **모든 네트워크 인터페이스**에 열립니다.
 AI 빌더가 자기 미리보기용으로 넣은 기본값입니다.
 
-개발 서버에는 업그레이드 없이는 못 고치는 취약점이 있습니다.
-
-- **esbuild** — 임의의 웹사이트가 개발 서버에 요청을 보내 응답을 읽을 수 있음
-- **vite 5** — 최적화 의존성 `.map` 처리의 경로 순회
-
-둘 다 각 메이저의 최신 패치(`vite@5.4.21`)에서도 남아 있습니다.
-버전은 못 올려도 **노출면은 줄일 수 있어서** 루프백(`127.0.0.1`)에 묶었습니다.
+업그레이드 전에는 두 가지가 각 메이저의 최신 패치(`vite@5.4.21`)에서도 남아 있었습니다 —
+**esbuild**(임의의 웹사이트가 개발 서버에 요청을 보내 응답을 읽을 수 있음), **vite 5**(최적화
+의존성 `.map` 처리의 경로 순회). 2026-11-10 `vite@8`·`esbuild` 최신으로 올려 둘 다 해소했습니다
+(아래 3절). 루프백(`127.0.0.1`) 바인딩은 그와 별개로 유지합니다 — 노출면을 한 번 더 줄여 두는
+것이라, 버전을 올렸다고 다시 느슨하게 할 이유가 없습니다.
 카페·코워킹에서 `npm run dev` 를 켜두는 것과, 같은 Wi-Fi 에 파일을 열어두는 것은 다릅니다.
 
 다른 기기에서 확인해야 할 때만 `npm run dev -- --host` 로 엽니다.
@@ -57,22 +55,36 @@ AI 빌더가 자기 미리보기용으로 넣은 기본값입니다.
 |---|---|---|
 | 2026-09-12 | 6건 (high 1 · moderate 5) | 최초 정리 |
 | 2026-11-10 | 21건 (critical 2 · high 4 · moderate 15) | 그 사이 새 권고가 붙음 |
-| 2026-11-10 정리 후 | **14건 (critical 2 · high 1 · moderate 11)** | 아래 두 가지만 적용 |
+| 2026-11-10 1차 정리 후 | 14건 (critical 2 · high 1 · moderate 11) | 메이저를 올리지 않는 범위만 적용 |
+| 2026-11-10 2차 정리 후 | **2건 (moderate, `react-router` 계열만)** | `vite`·`vitest` 메이저 업그레이드 + `minimatch` 오버라이드 |
 
-정리한 것:
+1차 정리:
 
 - `npm audit fix`(메이저를 올리지 않는 범위) — `brace-expansion` · `glob` · `source-map-js` · `sucrase` 해소
 - 쓰지 않는 의존성 삭제 — `zod` · `@hookform/resolvers` · `@tailwindcss/typography`.
   `src` 와 `tailwind.config.ts` 어디에서도 쓰지 않았고(AI 빌더 기본 구성),
   지운 뒤에도 빌드 결과물 해시가 그대로라 배포물에는 원래 들어가지 않던 것입니다
 
-남은 14건은 전부 **메이저 업그레이드로만 해소**됩니다. 판단은 이렇습니다.
+2차 정리(같은 날, 메이저 업그레이드):
+
+- `vite` 5 → 8, `vitest` 3 → 5, `@vitejs/plugin-react-swc` 3 → 4, `jsdom` 20 → 27(Node 엔진
+  요구치가 더 느슨한 버전으로 — 28 이상은 CI 러너와 어긋날 수 있어 피함).
+  `vitest@5` 의 `Assertion<R, T>` 타입과 `@testing-library/jest-dom@7` 의 타입 보강이 아직
+  안 맞아(둘 다 2026-11 최신인데도) `src/test/jest-dom.vitest.d.ts` 로 직접 이어 붙였습니다.
+  지우는 기준은 그 파일 주석에 적어 뒀습니다.
+- `overrides.minimatch` 를 `^11.0.5` 로 고정 — `typescript-eslint` 자체는 최신이고 문제는
+  그 아래 전이 의존성인 `minimatch` 의 ReDoS 권고(`>=7.0.0 <11.0.1`)뿐이라, `typescript-eslint`
+  를 내리지 않고 `minimatch` 만 올려 해소했습니다
+
+검증: `rm -rf node_modules && npm install` 뒤 lint(0 errors)·typecheck·test(30/30)·build 전부
+통과, 빌드 결과물 해시 동일. `npm run build` 의 `vite.config.ts` 포워드 호환 경고(`__dirname`)도
+`import.meta.url` 기반으로 같이 고쳤습니다. 미리보기 서버(`vite preview`)로 로그인·대시보드·
+단골 목록·고객 상세·쿠폰 발송·설정 6개 화면을 직접 열어 콘솔 에러 0건을 확인했습니다.
+
+남은 2건은 메이저 업그레이드(`react-router-dom` 6 → 7)로만 해소됩니다. 판단은 이렇습니다.
 
 | 패키지 | 등급 | 쓰이는 곳 | 판단 |
 |---|---|---|---|
-| `vitest` 3.2.7 · `tinypool` · `@vitest/mocker` | critical · moderate | 테스트 실행 | 배포물에 들어가지 않음. 해소 버전은 vitest 4 이상인데 vite 6 이상을 요구해 아래 vite 와 같이 올려야 함 |
-| `vite` 5.4.21 · `esbuild` | high · moderate | 개발 서버·빌드 | 위 2절의 루프백 바인딩으로 노출면 축소. high 는 Windows 경로 처리 권고. 6 이상 업그레이드는 빌드 파손 위험이 더 큼 |
-| `typescript-eslint` 계열 · `minimatch` | moderate | lint | 최신(8.72.2)도 해당 범위. npm 이 제안하는 "해결"은 8.36.0 으로 내리는 것이라 적용하지 않음 |
 | `react-router-dom` 6.30.6 | moderate | **런타임** | 따로 확인함 — 아래 |
 
 react-router 권고는 두 가지입니다.
