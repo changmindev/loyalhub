@@ -15,7 +15,7 @@
 
 ![대시보드 — 데모 데이터로 실행 중](public/og-image.png)
 
-로컬에서 띄우려면:
+로컬에서 띄우려면(Node 22, `.nvmrc`):
 
 ```bash
 git clone https://github.com/changmindev/loyalhub.git && cd loyalhub
@@ -25,6 +25,7 @@ npm run dev          # → http://localhost:8080
 
 환경변수 없이 바로 뜹니다. Supabase 설정이 없으면 데모 모드로 실행되고,
 고객 10명과 쿠폰 이력 5건이 들어 있는 상태로 모든 화면이 동작합니다.
+데이터는 브라우저 localStorage 에만 있고 서버로 나가는 요청이 없습니다.
 
 ## 함께 보는 저장소
 
@@ -139,7 +140,7 @@ TanStack Query · React Router v6      Supabase (선택 — 없으면 데모 모
 Vitest · Testing Library              GitHub Actions (lint·typecheck·test·build)
 ```
 
-Node 22 기준(`.nvmrc`). CI 도 같은 파일을 읽습니다.
+Node 버전은 `.nvmrc`(22) 하나로 두고 CI 도 같은 파일을 읽습니다. Vite 8 은 Node 20.19 또는 22.12 이상을 요구합니다.
 
 ---
 
