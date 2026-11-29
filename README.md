@@ -1,12 +1,12 @@
 # LoyalHub
 
 소상공인용 고객 관리·쿠폰 발송 데모 앱입니다.
-화면은 AI 빌더([Lovable](https://lovable.dev))로 세웠고, 그 뒤 QA 관점에서 결함을 찾아 고치고
-테스트와 CI 를 붙여 자동화 대상으로 쓸 수 있게 정비했습니다.
+화면은 AI 빌더([Lovable](https://lovable.dev))로 세웠습니다. 그 뒤 QA 관점에서 결함을 찾아 고치고,
+테스트와 CI 를 붙이고, E2E 자동화가 기댈 수 있는 상태로 정비한 것이 이 저장소의 내용입니다.
 
 - 결함 **25건** 발견 · 23건 수정 — [docs/DEFECTS.md](docs/DEFECTS.md)
 - 단위 테스트 **31건** · CI `lint → typecheck → test → build`
-- E2E **27건**은 별도 저장소 [loyalhub-e2e](https://github.com/changmindev/loyalhub-e2e) 가 배포본을 대상으로 매일 실행
+- E2E **27건** — [loyalhub-e2e](https://github.com/changmindev/loyalhub-e2e) 가 배포본을 대상으로 매일 실행
 
 ## 바로 돌려 보기
 
@@ -33,7 +33,7 @@ npm run dev          # → http://localhost:8080
 |---|---|
 | **loyalhub** (여기) | 대상 앱. 결함 기록 · 단위 테스트 · E2E 가 의존할 계약(셀렉터·시드) |
 | [loyalhub-e2e](https://github.com/changmindev/loyalhub-e2e) | 이 앱의 배포본을 Playwright 로 검증 — 27건, 매일 CI |
-| [redmine-qa-platform](https://github.com/changmindev/redmine-qa-platform) | QA 플랫폼. 데모 모드의 예시 이슈가 이 저장소의 결함 25건 |
+| [redmine-qa-platform](https://github.com/changmindev/redmine-qa-platform) | 이슈 트래커 기반 QA 도구. 데모 모드가 이 저장소의 결함 25건을 예시 이슈로 씁니다 |
 
 ---
 
@@ -62,13 +62,13 @@ npm run dev          # → http://localhost:8080
 
 **문자는 나가지 않습니다.** `sms-server.cjs` 는 참고 구현이고, 필요한 의존성이 없어 실행되지 않습니다.
 데모 모드에서는 프런트엔드가 네트워크 요청 자체를 만들지 않으므로 실수로 문자가 나갈 경로가 없습니다.
-loyalhub-e2e 가 이 부분을 매일 배포본에서 확인합니다.
+발송 버튼을 눌렀을 때 배포본에서 나가는 요청이 0건인지는 loyalhub-e2e 가 매일 확인합니다.
 
 ---
 
 ## 품질 관리
 
-AI 빌더가 만든 코드에는 테스트도 CI도 없었고, 잘못된 상태를 잡아줄 장치도 없었습니다.
+AI 빌더가 만든 코드에는 테스트도 CI 도 없었습니다.
 
 **단위 테스트** — 검증할 값이 있는 계산 로직을 화면에서 `lib/` 로 분리한 뒤 관점을 나눠 작성했습니다.
 
@@ -89,9 +89,8 @@ npm run lint && npm run typecheck && npm test && npm run build
 `typecheck` 를 따로 둔 이유: `vite build` 는 esbuild 로 타입을 벗겨내기만 하고 검사하지 않습니다.
 실제로 import 가 빠진 컴포넌트가 lint·test·build 를 모두 통과해 배포까지 간 적이 있습니다(D-22).
 
-**E2E** — 셀렉터(`data-testid`) · 결정적 시드 · 실패 주입 경로를 이 저장소에 갖추고,
-테스트는 [loyalhub-e2e](https://github.com/changmindev/loyalhub-e2e) 에 따로 두었습니다.
-둘 사이의 계약은 [docs/E2E.md](docs/E2E.md) 에 있습니다.
+**E2E** — 셀렉터(`data-testid`), 결정적인 시드, 실패를 일으키는 경로를 이 저장소에 갖추고,
+테스트는 loyalhub-e2e 에 따로 두었습니다. 둘 사이의 계약은 [docs/E2E.md](docs/E2E.md) 에 있습니다.
 
 ### 찾아서 고친 것 (대표 5건)
 
@@ -105,8 +104,6 @@ npm run lint && npm run typecheck && npm test && npm run build
 - **세그먼트 URL 파라미터가 동작하지 않음** — 탭이 쓰기만 하고 읽는 곳이 없어 `?seg=churn` 딥링크가 무효
 
 전체 25건은 [docs/DEFECTS.md](docs/DEFECTS.md) 에 있습니다 (23건 수정 · 1건 부분 대응 · 1건 미수정).
-결함마다 재현 절차, 기대와 실제, 원인, 처리를 적었고, 왜 미리 안 보였는지도 같이 남겼습니다.
-
 세 번에 나눠 찾았고 방법이 서로 다릅니다.
 
 | 차수 | 방법 | 건수 |
@@ -161,9 +158,7 @@ cp .env.example .env   # VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
 **인증** — `loyalhub:isLoggedIn` · `loyalhub:user` 기반 데모 인증.
 로그인하지 않으면 보호 라우트는 `/login` 으로 보내고, `isReady` 플래그로 hydration 깜빡임을 막습니다.
 
-**배포** — Vercel · https://loyalhub-demo.vercel.app
-`vercel.json` 에 SPA 리라이트와 보안 헤더(CSP · 클릭재킹 차단 등)가 있고,
-데모 모드라서 환경변수 없이 그대로 배포됩니다.
+**배포** — Vercel. `vercel.json` 에 SPA 리라이트와 보안 헤더(CSP, 클릭재킹 차단 등)를 두었습니다.
 
 **스크립트** — `dev` · `build` · `build:dev` · `preview` · `lint` · `typecheck` · `test` · `test:watch`
 
