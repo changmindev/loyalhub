@@ -14,11 +14,19 @@ import ErrorBoundary from "./ErrorBoundary";
  * React 는 잡힌 에러도 콘솔에 찍는다. 테스트 출력이 에러로 뒤덮이면
  * 진짜 실패를 못 알아보므로 이 파일에서만 조용히 시킨다.
  */
-const silenceReactErrorLog = () =>
+// React 18 개발 빌드는 잡힌 에러를 window 'error' 이벤트로도 한 번 더 던지고,
+// jsdom 은 그걸 console 을 거치지 않고 직접 스택으로 찍는다.
+// console.error 만 막아서는 출력이 계속 뒤덮여서 이벤트 쪽도 같이 막는다.
+const swallowWindowError = (e: ErrorEvent) => e.preventDefault();
+
+const silenceReactErrorLog = () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
+  window.addEventListener("error", swallowWindowError);
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
+  window.removeEventListener("error", swallowWindowError);
 });
 
 const Boom = ({ message }: { message: string }) => {
