@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import ErrorBoundary from "./ErrorBoundary";
 
 /**
@@ -13,11 +14,19 @@ import ErrorBoundary from "./ErrorBoundary";
  * React 는 잡힌 에러도 콘솔에 찍는다. 테스트 출력이 에러로 뒤덮이면
  * 진짜 실패를 못 알아보므로 이 파일에서만 조용히 시킨다.
  */
-const silenceReactErrorLog = () =>
+// React 18 개발 빌드는 잡힌 에러를 window 'error' 이벤트로도 한 번 더 던지고,
+// jsdom 은 그걸 console 을 거치지 않고 직접 스택으로 찍는다.
+// console.error 만 막아서는 출력이 계속 뒤덮여서 이벤트 쪽도 같이 막는다.
+const swallowWindowError = (e: ErrorEvent) => e.preventDefault();
+
+const silenceReactErrorLog = () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
+  window.addEventListener("error", swallowWindowError);
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
+  window.removeEventListener("error", swallowWindowError);
 });
 
 const Boom = ({ message }: { message: string }) => {
@@ -67,5 +76,32 @@ describe("ErrorBoundary", () => {
       </ErrorBoundary>,
     );
     expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("다른 화면으로 이동하면 안내를 거두고 그 화면을 보여준다 (D-25)", () => {
+    silenceReactErrorLog();
+    // App 의 RouteErrorBoundary 와 같은 구성: 경로를 resetKey 로 넘긴다.
+    const Bounded = ({ children }: { children: JSX.Element }) => {
+      const { pathname } = useLocation();
+      return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+    };
+    render(
+      <MemoryRouter initialEntries={["/settings"]}>
+        <Bounded>
+          <Routes>
+            <Route path="/settings" element={<Boom message="boom" />} />
+            <Route path="/" element={<p>대시보드</p>} />
+          </Routes>
+        </Bounded>
+        {/* 하단 네비게이션 역할 — 경계 바깥에 있어야 살아남는다 */}
+        <Link to="/">홈</Link>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("error-boundary")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("홈"));
+
+    expect(screen.queryByTestId("error-boundary")).not.toBeInTheDocument();
+    expect(screen.getByText("대시보드")).toBeInTheDocument();
   });
 });
