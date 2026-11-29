@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import Dashboard from "./pages/Dashboard";
 import CustomerList from "./pages/CustomerList";
@@ -46,6 +46,12 @@ const RequireAuth = ({ children }: { children: JSX.Element }) => {
   return children;
 };
 
+// 경로가 바뀌면 경계의 에러 상태를 비운다 — 하단 네비게이션으로 빠져나갈 수 있게.
+const RouteErrorBoundary = ({ children }: { children: JSX.Element }) => {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -55,10 +61,11 @@ const App = () => (
         <BrowserRouter>
           <ScrollRestoration />
           <DemoBanner />
-          {/* 경계를 Routes 바깥이 아니라 안쪽에 두는 이유:
+          {/* 경계가 앱 전체가 아니라 Routes 만 감싸는 이유:
               화면 하나가 죽어도 하단 네비게이션은 살아 있어야
-              사용자가 다른 화면으로 빠져나갈 수 있다. */}
-          <ErrorBoundary>
+              사용자가 다른 화면으로 빠져나갈 수 있다.
+              살아 있기만 해서는 안 되고, 누르면 실제로 빠져나가져야 한다(D-25). */}
+          <RouteErrorBoundary>
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
@@ -104,7 +111,7 @@ const App = () => (
               />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </ErrorBoundary>
+          </RouteErrorBoundary>
           <BottomNav />
         </BrowserRouter>
       </AuthProvider>

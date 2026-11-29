@@ -14,9 +14,14 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
  *
  * ⚠️ 이벤트 핸들러·비동기 콜백에서 던진 예외는 잡지 못한다(React 의 한계).
  * 데이터 조회 실패는 react-query 의 isError 로 따로 다룬다.
+ *
+ * `resetKey` 가 바뀌면 에러 상태를 비운다. App 에서는 현재 경로를 넘긴다.
+ * 이게 없으면 한 번 잡힌 에러가 경계에 계속 남아서, 하단 네비게이션으로
+ * 다른 화면을 눌러도 주소만 바뀌고 안내 화면이 그대로다(D-25).
+ * 경계는 라우터를 모르게 두고, 무엇을 '다른 화면'으로 볼지는 쓰는 쪽이 정한다.
  */
 
-type Props = { children: ReactNode };
+type Props = { children: ReactNode; resetKey?: unknown };
 type State = { error: Error | null };
 
 class ErrorBoundary extends Component<Props, State> {
@@ -29,6 +34,12 @@ class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, info: ErrorInfo) {
     // 조용히 삼키면 원인을 추적할 수 없다. 콘솔에는 남긴다.
     console.error("[ErrorBoundary]", error, info.componentStack);
+  }
+
+  componentDidUpdate(prevProps: Props) {
+    if (this.state.error && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ error: null });
+    }
   }
 
   render() {

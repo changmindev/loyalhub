@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import ErrorBoundary from "./ErrorBoundary";
 
 /**
@@ -67,5 +68,32 @@ describe("ErrorBoundary", () => {
       </ErrorBoundary>,
     );
     expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("다른 화면으로 이동하면 안내를 거두고 그 화면을 보여준다 (D-25)", () => {
+    silenceReactErrorLog();
+    // App 의 RouteErrorBoundary 와 같은 구성: 경로를 resetKey 로 넘긴다.
+    const Bounded = ({ children }: { children: JSX.Element }) => {
+      const { pathname } = useLocation();
+      return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+    };
+    render(
+      <MemoryRouter initialEntries={["/settings"]}>
+        <Bounded>
+          <Routes>
+            <Route path="/settings" element={<Boom message="boom" />} />
+            <Route path="/" element={<p>대시보드</p>} />
+          </Routes>
+        </Bounded>
+        {/* 하단 네비게이션 역할 — 경계 바깥에 있어야 살아남는다 */}
+        <Link to="/">홈</Link>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("error-boundary")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("홈"));
+
+    expect(screen.queryByTestId("error-boundary")).not.toBeInTheDocument();
+    expect(screen.getByText("대시보드")).toBeInTheDocument();
   });
 });
