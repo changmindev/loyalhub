@@ -78,6 +78,12 @@ AI 빌더가 만든 코드에는 테스트도 CI도 없었고, 잘못된 상태�
 | 설정값 폴백 | localStorage 값이 없거나 깨졌을 때 기본값 복귀 |
 
 **CI** — `.github/workflows/ci.yml` 에서 push·PR 마다 `lint → typecheck → test → build`.
+같은 네 단계를 로컬에서도 그대로 돌릴 수 있습니다.
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
+# Tests  31 passed (31)
+```
 
 `typecheck` 를 따로 둔 이유: `vite build` 는 esbuild 로 타입을 벗겨내기만 하고 검사하지 않습니다.
 실제로 import 가 빠진 컴포넌트가 lint·test·build 를 모두 통과해 배포까지 간 적이 있습니다(D-22).
@@ -121,7 +127,7 @@ AI 빌더가 만든 코드에는 테스트도 CI도 없었고, 잘못된 상태�
 | D-17 캠페인 '효과' 막대 | 막대도 추정 재방문도 발송 인원에 비례할 뿐, 측정한 효과가 없음. 고치는 방향이 셋이라 제품 판단으로 보류 | 방향을 정할 때 (DEFECTS.md D-17) |
 | 고객 삭제 | 결함이 아니라 미구현. 데모 범위에서 제외 | 실제 데이터를 붙일 때 |
 
-자세한 근거는 [SECURITY.md §3](docs/SECURITY.md) · [DEFECTS.md](docs/DEFECTS.md) 에 있습니다.
+자세한 근거는 [SECURITY.md §3](docs/SECURITY.md#3-알려진-취약점--고치지-않기로-한-것) · [DEFECTS.md](docs/DEFECTS.md) 에 있습니다.
 
 ---
 
@@ -158,7 +164,7 @@ cp .env.example .env   # VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
 `vercel.json` 에 SPA 리라이트와 보안 헤더(CSP · 클릭재킹 차단 등)가 있고,
 데모 모드라서 환경변수 없이 그대로 배포됩니다.
 
-**스크립트** — `dev` · `build` · `preview` · `lint` · `typecheck` · `test` · `test:watch`
+**스크립트** — `dev` · `build` · `build:dev` · `preview` · `lint` · `typecheck` · `test` · `test:watch`
 
 `npm run dev` 는 `127.0.0.1` 에만 바인딩합니다. 다른 기기에서 확인하려면
 `npm run dev -- --host` 로 여세요. 이유는 [SECURITY.md](docs/SECURITY.md) 에 있습니다.
