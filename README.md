@@ -1,12 +1,21 @@
 # LoyalHub
 
-소상공인용 고객 관리 + 쿠폰 발송 데모 앱.
+소상공인용 고객 관리·쿠폰 발송 데모 앱입니다.
+화면은 AI 빌더([Lovable](https://lovable.dev))로 세웠고, 그 뒤 QA 관점에서 결함을 찾아 고치고
+테스트와 CI 를 붙여 자동화 대상으로 쓸 수 있게 정비했습니다.
 
-- 라이브 데모: https://loyalhub-demo.vercel.app (아무 이메일·비밀번호로 로그인됩니다)
-- E2E 테스트: [changmindev/loyalhub-e2e](https://github.com/changmindev/loyalhub-e2e) — 배포본 대상 27건, 매일 CI 실행
+- 결함 **25건** 발견 · 23건 수정 — [docs/DEFECTS.md](docs/DEFECTS.md)
+- 단위 테스트 **31건** · CI `lint → typecheck → test → build`
+- E2E **27건**은 별도 저장소 [loyalhub-e2e](https://github.com/changmindev/loyalhub-e2e) 가 배포본을 대상으로 매일 실행
 
-초기 화면과 스캐폴딩은 AI 빌더([Lovable.dev](https://lovable.dev))로 만들었습니다.
-그 뒤의 결함 찾기·수정, 테스트와 CI 추가, E2E 를 붙일 수 있게 정비하는 일은 직접 했습니다.
+## 바로 돌려 보기
+
+**https://loyalhub-demo.vercel.app** — 설치 없이 열립니다.
+로그인 화면에서 아무 이메일·비밀번호를 넣으면 들어갑니다(데모 인증).
+
+![대시보드 — 데모 데이터로 실행 중](public/og-image.png)
+
+로컬에서 띄우려면:
 
 ```bash
 git clone https://github.com/changmindev/loyalhub.git && cd loyalhub
@@ -17,17 +26,25 @@ npm run dev          # → http://localhost:8080
 환경변수 없이 바로 뜹니다. Supabase 설정이 없으면 데모 모드로 실행되고,
 고객 10명과 쿠폰 이력 5건이 들어 있는 상태로 모든 화면이 동작합니다.
 
+## 함께 보는 저장소
+
+| 저장소 | 역할 |
+|---|---|
+| **loyalhub** (여기) | 대상 앱. 결함 기록 · 단위 테스트 · E2E 가 의존할 계약(셀렉터·시드) |
+| [loyalhub-e2e](https://github.com/changmindev/loyalhub-e2e) | 이 앱의 배포본을 Playwright 로 검증 — 27건, 매일 CI |
+| [redmine-qa-platform](https://github.com/changmindev/redmine-qa-platform) | QA 플랫폼. 데모 모드의 예시 이슈가 이 저장소의 결함 25건 |
+
 ---
 
 ## 먼저 볼 문서
 
 | 문서 | 내용 |
 |---|---|
-| [docs/DEFECTS.md](docs/DEFECTS.md) | 직접 발견한 결함 25건 — 재현 절차 · 기대/실제 · 원인 · 처리 |
+| [docs/DEFECTS.md](docs/DEFECTS.md) | 결함 25건 — 재현 절차 · 기대/실제 · 원인 · 처리 |
 | [docs/SECURITY.md](docs/SECURITY.md) | 보안 점검 — 응답 헤더 · 개발 서버 노출 · `npm audit` 잔여분과 고치지 않은 이유 |
 | [docs/E2E.md](docs/E2E.md) | 자동화 기준 — localStorage 계약 · 시드 버킷 · 셀렉터 · 실패 주입법 |
-| `src/lib/analytics.test.ts` | 분석 로직 단위 테스트 26케이스 (경계값 · 예외 입력 · 폴백) |
-| `src/components/ErrorBoundary.test.tsx` | 렌더 에러가 흰 화면으로 끝나지 않고, 다른 화면으로 빠져나갈 수 있는지 5케이스 |
+| `src/lib/analytics.test.ts` | 분석 로직 단위 테스트 26건 (경계값 · 예외 입력 · 폴백) |
+| `src/components/ErrorBoundary.test.tsx` | 렌더 에러가 흰 화면으로 끝나지 않고, 다른 화면으로 빠져나갈 수 있는지 5건 |
 
 ---
 
