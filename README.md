@@ -23,11 +23,11 @@ npm run dev          # → http://localhost:8080
 
 | 문서 | 내용 |
 |---|---|
-| [docs/DEFECTS.md](docs/DEFECTS.md) | 직접 발견한 결함 24건 — 재현 절차 · 기대/실제 · 원인 · 처리 |
+| [docs/DEFECTS.md](docs/DEFECTS.md) | 직접 발견한 결함 25건 — 재현 절차 · 기대/실제 · 원인 · 처리 |
 | [docs/SECURITY.md](docs/SECURITY.md) | 보안 점검 — 응답 헤더 · 개발 서버 노출 · `npm audit` 잔여분과 고치지 않은 이유 |
 | [docs/E2E.md](docs/E2E.md) | 자동화 기준 — localStorage 계약 · 시드 버킷 · 셀렉터 · 실패 주입법 |
 | `src/lib/analytics.test.ts` | 분석 로직 단위 테스트 26케이스 (경계값 · 예외 입력 · 폴백) |
-| `src/components/ErrorBoundary.test.tsx` | 렌더 에러가 흰 화면으로 끝나지 않는지 4케이스 |
+| `src/components/ErrorBoundary.test.tsx` | 렌더 에러가 흰 화면으로 끝나지 않고, 다른 화면으로 빠져나갈 수 있는지 5케이스 |
 
 ---
 
@@ -80,7 +80,7 @@ AI 빌더가 만든 코드에는 테스트도 CI도 없었고, 잘못된 상태�
 - **고정 날짜 시드** — 시간이 지나면서 전원이 한 세그먼트로 몰려 대시보드 다섯 칸 중 넷이 항상 0. 상대 날짜로 전환
 - **세그먼트 URL 파라미터가 동작하지 않음** — 탭이 쓰기만 하고 읽는 곳이 없어 `?seg=churn` 딥링크가 무효
 
-전체 24건은 [docs/DEFECTS.md](docs/DEFECTS.md) 에 있습니다 (22건 수정 · 1건 부분 대응 · 1건 미수정).
+전체 25건은 [docs/DEFECTS.md](docs/DEFECTS.md) 에 있습니다 (23건 수정 · 1건 부분 대응 · 1건 미수정).
 
 그중 7건(D-18~D-24)은 1차 수정이 배포본에서 실제로 도는지 확인하다가 나왔습니다.
 로컬 `lint · test · build` 가 모두 통과한 뒤였다는 점이 중요합니다.
